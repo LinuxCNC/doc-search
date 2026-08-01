@@ -33,7 +33,7 @@ unchanged and fully usable.
 
 ## Running it
 
-In CI: `.github/workflows/build.yml` runs weekly and on demand. It needs a
+In CI: `.github/workflows/build.yml` runs every 6 hours and on demand. It needs a
 secret **`SOURCE_TOKEN`** to read LinuxCNC's Actions artifacts: a classic
 personal access token with the `public_repo` scope. The repo's default
 `GITHUB_TOKEN` cannot read another repository's artifacts, and a fine-grained

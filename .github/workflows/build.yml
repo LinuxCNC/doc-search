@@ -1,11 +1,11 @@
 name: Build searchable docs
 
 # Pulls the HTML docs that LinuxCNC CI already publishes, adds pagefind search,
-# and uploads the result as an artifact. Runs weekly and on demand.
+# and uploads the result as an artifact. Runs every 6 hours and on demand.
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 4 * * 1"   # Mondays 04:00 UTC
+    - cron: "43 */6 * * *"   # 03:43, 09:43, 15:43, 21:43 UTC
 
 permissions:
   contents: read

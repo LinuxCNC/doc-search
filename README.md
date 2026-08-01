@@ -33,11 +33,18 @@ unchanged and fully usable.
 
 ## Running it
 
-In CI: `.github/workflows/build.yml` runs every 6 hours and on demand. It needs a
-secret **`SOURCE_TOKEN`** to read LinuxCNC's Actions artifacts: a classic
-personal access token with the `public_repo` scope. The repo's default
-`GITHUB_TOKEN` cannot read another repository's artifacts, and a fine-grained
-PAT cannot grant Actions read on a repo you do not own.
+In CI: `.github/workflows/build.yml` runs every 6 hours, on every push to
+main, and on demand. Scheduled runs first compare the sha256 digest of the
+newest `linuxcnc-doc.tar.gz` artifact against the one the last build consumed
+(stored as a tiny `doc-search-state` artifact) and skip when it is unchanged,
+so a busy master with unchanged docs causes no rebuild and nothing new for
+the webserver to republish.
+
+The workflow needs a secret **`SOURCE_TOKEN`** to read LinuxCNC's Actions
+artifacts: either a fine-grained PAT scoped to LinuxCNC/linuxcnc with
+Actions: Read-only (what the org repo uses), or a classic PAT with the
+`public_repo` scope. The repo's default `GITHUB_TOKEN` cannot read another
+repository's artifacts.
 
 Locally, against an extracted `html/` tree:
 

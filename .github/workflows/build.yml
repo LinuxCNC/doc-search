@@ -23,9 +23,9 @@ jobs:
     outputs:
       build: ${{ steps.guard.outputs.build }}
       source_url: ${{ steps.guard.outputs.source_url }}
-      source_digest: ${{ steps.guard.outputs.source_digest }}
+      docs_sha: ${{ steps.guard.outputs.docs_sha }}
     steps:
-      - name: Compare source digest against last build
+      - name: Compare source docs tree against last build
         id: guard
         env:
           SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
@@ -46,35 +46,54 @@ jobs:
               if w.get("head_branch") != "master": continue
               if int(w.get("head_repository_id") or 0) != 3662905: continue
               print(a["archive_download_url"])
-              print(a.get("digest") or "")
+              print(w.get("head_sha") or "")
               break
           else:
               sys.exit("no usable linuxcnc-doc.tar.gz artifact for master")
           ')
           url=$(echo "$src" | sed -n 1p)
-          digest=$(echo "$src" | sed -n 2p)
+          head_sha=$(echo "$src" | sed -n 2p)
           echo "source_url=$url" >> "$GITHUB_OUTPUT"
-          echo "source_digest=$digest" >> "$GITHUB_OUTPUT"
+
+          # The artifact digest churns on every master CI run (timestamps in
+          # the tar), so it cannot tell docs changes from code-only merges.
+          # Gate on the docs/ git tree sha of the commit that produced the
+          # artifact instead: it only moves when docs content actually changes.
+          tree_sha=$(curl -fsSL -H "Authorization: Bearer $SOURCE_TOKEN" \
+            "https://api.github.com/repos/LinuxCNC/linuxcnc/commits/$head_sha" \
+            | python3 -c 'import json,sys;print(json.load(sys.stdin)["commit"]["tree"]["sha"])')
+          docs_sha=$(curl -fsSL -H "Authorization: Bearer $SOURCE_TOKEN" \
+            "https://api.github.com/repos/LinuxCNC/linuxcnc/git/trees/$tree_sha" \
+            | python3 -c '
+          import json, sys
+          for e in json.load(sys.stdin)["tree"]:
+              if e["path"] == "docs":
+                  print(e["sha"])
+                  break
+          else:
+              sys.exit("no docs/ entry in master tree")
+          ')
+          echo "docs_sha=$docs_sha" >> "$GITHUB_OUTPUT"
 
           # Forced builds: injector changes (push) or a human (dispatch)
-          # always rebuild, even if the source digest is unchanged.
+          # always rebuild, even if the source docs are unchanged.
           if [ "$EVENT" != schedule ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          # Scheduled run: rebuild only if the source digest differs from the
+          # Scheduled run: rebuild only if the docs tree sha differs from the
           # one our last build consumed (stored as a tiny raw artifact; with
           # archive:false the artifact is named after the file).
           state=$(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=1&name=doc-search-state.txt" \
             --jq '.artifacts[0].archive_download_url // empty')
           if [ -n "$state" ]; then
-            last_digest=$(gh api "$state")
+            last_docs_sha=$(gh api "$state")
           else
-            last_digest=
+            last_docs_sha=
           fi
-          if [ -n "$digest" ] && [ "$digest" = "$last_digest" ]; then
-            echo "source digest unchanged ($digest); skipping build"
+          if [ -n "$docs_sha" ] && [ "$docs_sha" = "$last_docs_sha" ]; then
+            echo "source docs unchanged ($docs_sha); skipping build"
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
@@ -118,10 +137,10 @@ jobs:
           path: linuxcnc-doc-search.tar.gz
           if-no-files-found: error
 
-      - name: Record the source digest we built from
+      - name: Record the source docs tree sha we built from
         env:
-          DIGEST: ${{ needs.check.outputs.source_digest }}
-        run: echo "$DIGEST" > doc-search-state.txt
+          DOCS_SHA: ${{ needs.check.outputs.docs_sha }}
+        run: echo "$DOCS_SHA" > doc-search-state.txt
 
       - name: Upload build state
         uses: actions/upload-artifact@v7

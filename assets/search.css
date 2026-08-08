@@ -213,6 +213,9 @@ html { background: #fff; }
   #lcnc-topbar .lcnc-topbar-search:not(:focus-within) .pagefind-ui__search-input::placeholder {
     color: transparent;
   }
+  /* the clear button sits over the right end of the input; in the collapsed
+     2.4rem box it covers the whole tap target */
+  #lcnc-topbar .lcnc-topbar-search:not(:focus-within) .pagefind-ui__search-clear { display: none; }
   #lcnc-topbar .lcnc-topbar-search:not(:focus-within) .pagefind-ui__search-input:active {
     background: hsla(0,0%,100%,.16);
   }
@@ -226,6 +229,10 @@ html { background: #fff; }
     margin: -0.575rem 0 0 -0.575rem;
   }
   .lcnc-topbar:has(.lcnc-topbar-search:focus-within) .lcnc-lang-switcher { display: none; }
+  /* Collapsed (no focus): hide the drawer too, else it stays open anchored
+     to the shrunken icon slot.  The query and results are kept, so refocus
+     restores the exact previous state. */
+  .lcnc-topbar-search:not(:focus-within) .pagefind-ui__drawer { display: none; }
   /* Take all free bar space between the home link and the right padding; a
      fixed rem width overflows narrow screens (flex items do not shrink
      below min-content, the bar would stick out past the viewport). */

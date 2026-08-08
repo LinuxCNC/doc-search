@@ -12,10 +12,19 @@
       var pageLang = document.documentElement.lang || "en";
       var pfBase = rel + pageLang + "/_pagefind/";
 
-      // Result URLs are stored root-relative with the language dir included
-      // ("/en/man/..."), so rewrite them against rel to be relative to the
-      // current page; that keeps links working under any deployment prefix.
-      var relurl = function (u) { return rel + u.replace(/^\//, ""); };
+      // pagefind.js derives its baseUrl from its own script location, so
+      // result URLs come back absolute-from-domain-root INCLUDING any
+      // deployment prefix ("/docs/devel/html/en/man/..." on linuxcnc.org,
+      // "/en/man/..." when served at the domain root).  Strip the part up to
+      // the html root (this page's own prefix + rel), then re-prepend rel so
+      // links work under any deployment prefix.
+      var htmlRootPath = new URL(rel, location.href).pathname;
+      var relurl = function (u) {
+        var p = new URL(u, location.origin).pathname;
+        if (p.indexOf(htmlRootPath) === 0) p = p.slice(htmlRootPath.length);
+        else p = p.replace(/^\//, "");
+        return rel + p;
+      };
 
       var link = document.createElement("link");
       link.rel = "stylesheet";

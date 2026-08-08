@@ -182,4 +182,22 @@ html { background: #fff; }
 @media (max-width: 1100px) { .lcnc-topbar-search #lcnc-search { width: 10rem; } }
 @media (max-width: 700px) {
   .lcnc-topbar-search .pagefind-ui__drawer { width: 88vw; }
+  /* Phone: collapse the box to just the magnifier icon; on focus it grows
+     into the language switcher's slot (the switcher hides while searching
+     so the input never overlaps it). */
+  .lcnc-topbar-search { flex: none; min-width: 0; }
+  .lcnc-topbar-search #lcnc-search {
+    width: 1.9rem;
+    transition: width .18s ease;
+  }
+  #lcnc-topbar .lcnc-topbar-search .pagefind-ui__search-input {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .lcnc-topbar:has(.lcnc-topbar-search:focus-within) .lcnc-lang-switcher { display: none; }
+  /* Take all free bar space between the home link and the right padding; a
+     fixed rem width overflows narrow screens (flex items do not shrink
+     below min-content, the bar would stick out past the viewport). */
+  .lcnc-topbar-search:focus-within { flex: 1; }
+  .lcnc-topbar-search:focus-within #lcnc-search { width: 100%; }
 }

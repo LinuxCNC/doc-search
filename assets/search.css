@@ -187,12 +187,43 @@ html { background: #fff; }
      so the input never overlaps it). */
   .lcnc-topbar-search { flex: none; min-width: 0; }
   .lcnc-topbar-search #lcnc-search {
-    width: 1.9rem;
+    width: 2.4rem;
     transition: width .18s ease;
   }
   #lcnc-topbar .lcnc-topbar-search .pagefind-ui__search-input {
     overflow: hidden;
     white-space: nowrap;
+  }
+  /* Collapsed: a soft-edged button showing just the magnifier.  Keep a faint
+     fill and border so it reads as tappable, but rounded and with the bar
+     margin around it so it never crowds the language label.  The full box
+     styling comes back on focus-within (expanded), when the switcher is
+     hidden and there is nothing to collide with. */
+  #lcnc-topbar .lcnc-topbar-search:not(:focus-within) .pagefind-ui__search-input,
+  #lcnc-topbar .lcnc-topbar-search:not(:focus-within) .pagefind-ui__search-input:focus {
+    padding: 0;
+    background: hsla(0,0%,100%,.08);
+    border-color: hsla(0,0%,100%,.3);
+    border-radius: 8px;
+    box-shadow: none;
+    /* hide the placeholder and any leftover query behind the magnifier */
+    color: transparent;
+    caret-color: transparent;
+  }
+  #lcnc-topbar .lcnc-topbar-search:not(:focus-within) .pagefind-ui__search-input::placeholder {
+    color: transparent;
+  }
+  #lcnc-topbar .lcnc-topbar-search:not(:focus-within) .pagefind-ui__search-input:active {
+    background: hsla(0,0%,100%,.16);
+  }
+  /* pagefind's scale-0.6 magnifier is ~11px; too small to read as a button.
+     Enlarge and centre it over the collapsed input. */
+  #lcnc-topbar .lcnc-topbar-search:not(:focus-within) .pagefind-ui__form::before {
+    width: 1.15rem;
+    height: 1.15rem;
+    left: 50%;
+    top: 50%;
+    margin: -0.575rem 0 0 -0.575rem;
   }
   .lcnc-topbar:has(.lcnc-topbar-search:focus-within) .lcnc-lang-switcher { display: none; }
   /* Take all free bar space between the home link and the right padding; a

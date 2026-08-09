@@ -209,17 +209,25 @@ html { background: #fff; }
   }
   .lcnc-topbar-search:focus-within #lcnc-search { width: 100%; }
   /* The switcher is the other half of the same animation: it collapses to
-     zero width while sliding/fading out to the right, and slides/fades
-     back in from the right edge as the box shrinks.  Same duration both
-     ways, no delay: the search's free space grows exactly as the
-     switcher's width shrinks, so the two never over-fill the bar. */
-  .lcnc-lang-switcher {
+     zero width while sliding/fading out right, and slides/fades back in
+     as the box shrinks.  The width collapse must happen on the LABEL, not
+     the switcher: overflow on the switcher would also clip the open
+     dropdown, which hangs below it.  The label's side padding must
+     collapse too, else a 0-width label still occupies 1.5em. */
+  .lcnc-lang-label {
     overflow: hidden;
     max-width: 12rem;
-    transition: max-width .18s ease, opacity .18s ease, transform .18s ease;
+    transition: max-width .18s ease, padding .18s ease;
+  }
+  .lcnc-lang-switcher {
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .lcnc-topbar:has(.lcnc-topbar-search:focus-within) .lcnc-lang-label {
+    max-width: 0;
+    padding-left: 0;
+    padding-right: 0;
   }
   .lcnc-topbar:has(.lcnc-topbar-search:focus-within) .lcnc-lang-switcher {
-    max-width: 0;
     opacity: 0;
     transform: translateX(0.75rem);
   }

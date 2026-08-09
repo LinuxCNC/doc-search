@@ -217,6 +217,10 @@ html { background: #fff; }
   .lcnc-lang-label {
     overflow: hidden;
     max-width: 12rem;
+    /* the bar gives the label line-height: 1 (16px); with overflow now
+       hidden that clips descenders (the g in English).  Give the text
+       room inside the clipped box. */
+    line-height: normal;
     transition: max-width .18s ease, padding .18s ease;
   }
   .lcnc-lang-switcher {

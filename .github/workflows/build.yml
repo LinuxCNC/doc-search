@@ -151,3 +151,16 @@ jobs:
           archive: false
           path: doc-search-state.txt
           if-no-files-found: error
+
+  keepalive:
+    # GitHub disables scheduled workflows after 60 days without a commit
+    # (happened 2026-10-08). Re-enabling through the API resets that timer.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/build.yml/enable"
